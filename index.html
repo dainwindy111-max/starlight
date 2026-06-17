@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별빛</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Inter",system-ui,sans-serif;color:#d7d7e0;
+    background:radial-gradient(130% 100% at 50% 18%,#15151c 0%,#0a0a0e 55%,#050507 100%);
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:26px 14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+  .stage{position:relative;width:min(360px,93vw);height:392px;border-radius:18px;overflow:hidden;
+    background:linear-gradient(#101019,#14101c 55%,#0c0c12);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
+  .sky-dot{position:absolute;border-radius:50%;background:#fff}
+
+  .valance{position:absolute;left:0;right:0;top:0;height:34px;z-index:9;background:linear-gradient(#23232e,#1a1a23)}
+  .valance::after{content:"";position:absolute;left:0;right:0;top:34px;height:9px;
+    background:radial-gradient(circle at 10px -2px,#23232e 7px,transparent 8px) repeat-x;background-size:20px 9px}
+  .vtrim{position:absolute;left:0;right:0;top:33px;height:1px;background:rgba(210,210,230,.4);z-index:9}
+  .curtain{position:absolute;top:60px;bottom:0;width:42px;z-index:8;background:linear-gradient(90deg,#1c1c25,#15151d)}
+  .curtain.l{left:0}.curtain.r{right:0;background:linear-gradient(90deg,#15151d,#1c1c25)}
+  .curtain i{position:absolute;top:0;bottom:0;width:1px;background:rgba(180,180,205,.18)}
+
+  .bar{position:absolute;left:38px;right:38px;top:50px;height:6px;border-radius:99px;z-index:5;
+    background:linear-gradient(#e7e7f0,#9a9aa8 60%,#7c7c8a);box-shadow:0 2px 5px rgba(0,0,0,.5)}
+  .bar::before,.bar::after{content:"";position:absolute;top:-2px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f2f2f8,#83838f)}
+  .bar::before{left:-5px}.bar::after{right:-5px}
+
+  .thread{position:absolute;width:1px;z-index:3;background:linear-gradient(rgba(235,235,250,.5),rgba(235,235,250,.12));transition:height .45s cubic-bezier(.3,1,.5,1)}
+  .star{position:absolute;width:7px;height:7px;border-radius:50%;z-index:4;
+    background:radial-gradient(circle,#fff 28%,#cfcfe0 72%);box-shadow:0 0 7px 1px rgba(230,230,245,.5);
+    transition:top .45s cubic-bezier(.32,1.15,.5,1),box-shadow .5s ease}
+  .star::before,.star::after{content:"";position:absolute;left:50%;top:50%}
+  .star::before{width:1.5px;height:20px;transform:translate(-50%,-50%);background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.75) 50%,rgba(255,255,255,0))}
+  .star::after{width:20px;height:1.5px;transform:translate(-50%,-50%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75) 50%,rgba(255,255,255,0))}
+  .star.tw{animation:tw 3s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.85}50%{opacity:1}}
+  .star.lit{box-shadow:0 0 18px 5px rgba(255,255,255,.85)}
+
+  .note{position:absolute;z-index:12;pointer-events:none;font-family:"Cormorant Garamond",serif;font-size:22px;color:#eaeaf4;
+    transform:translate(-50%,0);text-shadow:0 0 8px rgba(255,255,255,.5);animation:np .95s ease-out forwards}
+  @keyframes np{0%{transform:translate(-50%,2px) scale(.4);opacity:0}22%{opacity:1;transform:translate(-50%,-8px) scale(1.1)}100%{transform:translate(calc(-50% + var(--dx,0px)),-46px) scale(.9);opacity:0}}
+
+  .gaugewrap{display:flex;align-items:center;gap:9px}
+  .gauge{width:168px;height:7px;border-radius:99px;background:rgba(235,235,250,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .gfill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#9a9aac,#ededf6);transition:width .1s linear}
+  .hint{font-size:12.5px;letter-spacing:.04em;color:#8d8d9c;height:16px;transition:opacity .3s}
+
+  .controls{display:flex;gap:14px;align-items:center}
+  .wind{position:relative;width:60px;height:60px;border:none;padding:0;border-radius:50%;cursor:grab;touch-action:none;user-select:none;
+    background:radial-gradient(circle at 50% 44%,#1d1d26,#0d0d13 76%);box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(220,220,240,.26)}
+  .wind:active{cursor:grabbing}
+  .wind .key{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .wind .key svg{width:40px;height:40px;display:block}
+  .wind .rg{position:absolute;inset:-4px;border-radius:50%;pointer-events:none}
+  .wind .rg.on{animation:pulse 1.7s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,230,245,.45)}100%{box-shadow:0 0 0 14px rgba(230,230,245,0)}}
+  .icon{font-family:"Inter";font-weight:500;color:#d7d7e0;cursor:pointer;border:none;border-radius:50%;width:44px;height:44px;font-size:15px;
+    background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(220,220,240,.22);transition:transform .12s}
+  .icon:active{transform:translateY(1px)}
+  @media (prefers-reduced-motion:reduce){.star.tw{animation:none}.wind .rg.on{animation:none}}
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="valance"></div><div class="vtrim"></div>
+    <div class="curtain l"><i style="left:12px"></i><i style="left:24px"></i><i style="left:34px"></i></div>
+    <div class="curtain r"><i style="left:8px"></i><i style="left:18px"></i><i style="left:30px"></i></div>
+    <div class="bar"></div>
+  </div>
+
+  <div class="gaugewrap"><div class="gauge"><div class="gfill" id="gfill"></div></div></div>
+  <div class="hint" id="hint">아래 태엽을 눌러 별을 감아 올리세요 ✦</div>
+  <div class="controls">
+    <button class="wind" id="btnWind" aria-label="태엽 감기"><span class="rg" id="rg"></span><span class="key"><svg id="windKey" viewBox="0 0 60 60"><g fill="#cdcdd8"><circle cx="49" cy="30" r="5.5"/><circle cx="43.4" cy="43.4" r="5.5"/><circle cx="30" cy="49" r="5.5"/><circle cx="16.6" cy="43.4" r="5.5"/><circle cx="11" cy="30" r="5.5"/><circle cx="16.6" cy="16.6" r="5.5"/><circle cx="30" cy="11" r="5.5"/><circle cx="43.4" cy="16.6" r="5.5"/><circle cx="30" cy="30" r="18"/></g><circle cx="30" cy="30" r="10.5" fill="#16161d"/><circle cx="30" cy="30" r="4" fill="#cdcdd8"/></svg></span></button>
+    <button class="icon" id="btnMute" title="소리">🔊</button>
+  </div>
+
+<script>
+var SCALE=['도','레','미','파','솔','라','시','도↑'];
+var PITCH={'도':261.63,'레':293.66,'미':329.63,'파':349.23,'솔':392.00,'라':440.00,'시':493.88,'도↑':523.25};
+var MELODY=['도','미','솔','도↑','라','솔','미','파','라','솔','미','도','레','미','솔','미','레','도'];
+var N=MELODY.length;
+var stage=document.getElementById('stage');
+var BARY=58, UPY=72;
+function finalY(n){ return 280 - SCALE.indexOf(n)*24; }
+
+for(var s=0;s<30;s++){ var d=document.createElement('div'); d.className='sky-dot';
+  var sz=(Math.random()*1.6+0.6); d.style.width=sz+'px'; d.style.height=sz+'px';
+  d.style.left=(Math.random()*100)+'%'; d.style.top=(40+Math.random()*320)+'px'; d.style.opacity=(0.25+Math.random()*0.5);
+  stage.appendChild(d); }
+
+var stageW=stage.clientWidth, padL=56, padR=56;
+var stars=[], threads=[], FY=[];
+(function build(){
+  stageW=stage.clientWidth; var step=(stageW-padL-padR)/(N-1);
+  for(var i=0;i<N;i++){
+    var x=padL+i*step; FY[i]=finalY(MELODY[i]);
+    var th=document.createElement('div'); th.className='thread'; th.style.left=x+'px'; th.style.top=BARY+'px';
+    th.style.height=(FY[i]-BARY)+'px'; stage.appendChild(th); threads.push(th);
+    var st=document.createElement('div'); st.className='star tw'; st.style.left=(x-3.5)+'px'; st.style.top=(FY[i]-3.5)+'px';
+    st.style.animationDelay=(Math.random()*3)+'s'; stage.appendChild(st); stars.push(st);
+  }
+})();
+
+var state='idle', idx=N, charge=0, MAX=N, acc=0, muted=false, last=performance.now(), keyAng=0;
+var gfill=document.getElementById('gfill'), hint=document.getElementById('hint');
+var btnWind=document.getElementById('btnWind'), btnMute=document.getElementById('btnMute');
+var windKey=document.getElementById('windKey'), rg=document.getElementById('rg');
+
+var actx=null,master=null;
+function audioInit(){ if(actx)return; try{actx=new (window.AudioContext||window.webkitAudioContext)(); master=actx.createGain(); master.gain.value=muted?0:0.9; master.connect(actx.destination);}catch(e){actx=null;} }
+function tone(f){ if(!actx)return; var t=actx.currentTime; var o1=actx.createOscillator(),o2=actx.createOscillator(),g=actx.createGain(),g2=actx.createGain();
+  o1.type='sine';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.01;g2.gain.value=0.28;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.004);g.gain.exponentialRampToValueAtTime(0.0008,t+1.1);
+  o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);o1.start(t);o2.start(t);o1.stop(t+1.2);o2.stop(t+1.2); }
+function tick(){ if(!actx)return; var t=actx.currentTime; var o=actx.createOscillator(),g=actx.createGain();
+  o.type='triangle';o.frequency.value=560+Math.random()*120;g.gain.setValueAtTime(0.07,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.03);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+0.04); }
+function pop(x,y){ var el=document.createElement('div'); el.className='note'; el.textContent=(Math.random()<0.5?'\u266a':'\u2727');
+  el.style.left=x+'px'; el.style.top=(y-12)+'px'; el.style.setProperty('--dx',(Math.random()*28-14).toFixed(0)+'px');
+  stage.appendChild(el); el.addEventListener('animationend',function(){el.remove();}); }
+
+function setGauge(){ gfill.style.width=(charge/MAX*100)+'%'; }
+function setHint(){ var s=(idx>=N && state!=='playing'); hint.style.opacity=s?'1':'0'; rg.classList.toggle('on',s); }
+
+function dropStar(){ if(idx>=N)return; var i=idx; idx++; charge=Math.max(0,charge-1);
+  var x=parseFloat(stars[i].style.left)+3.5;
+  stars[i].style.transition='top .45s cubic-bezier(.32,1.15,.5,1),box-shadow .5s ease';
+  threads[i].style.transition='height .45s cubic-bezier(.3,1,.5,1)';
+  stars[i].style.top=(FY[i]-3.5)+'px'; threads[i].style.height=(FY[i]-BARY)+'px';
+  stars[i].classList.add('lit'); setTimeout((function(st){return function(){st.classList.remove('lit');};})(stars[i]),500);
+  tone(PITCH[MELODY[i]]); pop(x,FY[i]); }
+function raiseStar(){ if(idx<=0)return; var i=idx-1; idx--;
+  stars[i].style.transition='top .6s cubic-bezier(.33,0,.2,1),box-shadow .5s ease';
+  threads[i].style.transition='height .6s cubic-bezier(.33,0,.2,1)';
+  stars[i].style.top=(UPY-3.5)+'px'; threads[i].style.height=(UPY-BARY)+'px'; tick(); }
+
+var holdTimer=null,winding=false;
+function windStep(){ if(idx>0) raiseStar(); charge=Math.min(MAX,charge+1); if(idx<=0) tick(); setGauge(); }
+btnWind.addEventListener('pointerdown',function(e){ e.preventDefault(); audioInit(); if(actx&&actx.state==='suspended')actx.resume();
+  btnWind.setPointerCapture(e.pointerId); state='winding'; winding=true; rg.classList.remove('on');
+  windStep(); holdTimer=setInterval(function(){ if(winding)windStep(); },150); });
+function endWind(){ if(!winding)return; winding=false; if(holdTimer){clearInterval(holdTimer);holdTimer=null;}
+  if(charge>0.001 && idx<N){ state='playing'; acc=0; } else state='idle'; setHint(); }
+btnWind.addEventListener('pointerup',endWind); btnWind.addEventListener('pointercancel',endWind); btnWind.addEventListener('lostpointercapture',endWind);
+btnMute.addEventListener('click',function(){ muted=!muted; btnMute.textContent=muted?'🔈':'🔊'; if(master)master.gain.value=muted?0:0.9; });
+
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(winding) keyAng+=200*dt; else if(state==='playing') keyAng-=80*dt;
+  windKey.style.transform='rotate('+keyAng+'deg)';
+  if(state==='playing'){
+    if(charge<=0 || idx>=N){ state='idle'; setHint(); }
+    else { acc+=dt; var interval=0.28+(1-charge/MAX)*0.4;
+      if(acc>=interval){ acc=0; dropStar(); setGauge(); } }
+  }
+  requestAnimationFrame(frame);
+}
+setHint(); setGauge(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
